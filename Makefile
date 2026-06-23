@@ -1,0 +1,35 @@
+CC = gcc
+
+TARGET_TESTBENCH = main
+TARGET_LIB = display_ssd1306
+TARGET_LIB_FILE = lib$(TARGET_LIB).so
+
+ARGS_TESTBENCH = -L./ -l$(TARGET_LIB) -lpigpio
+ARGS_LIB =
+
+OBJ_TESTBENCH = main.o
+OBJ_LIB = control_ssd1306.o image_ssd1306.o display_ssd1306.o
+
+.PHONY: all
+all: $(TARGET_TESTBENCH)
+
+.PHONY: lib
+lib: $(TARGET_LIB_FILE)
+
+.PHONY: clean
+clean:
+	rm $(OBJ_TESTBENCH) $(OBJ_LIB)
+	rm $(TARGET_TESTBENCH) $(TARGET_LIB_FILE)
+
+$(TARGET_TESTBENCH): $(TARGET_LIB_FILE)
+$(TARGET_TESTBENCH): $(OBJ_TESTBENCH)
+	$(CC) $(OBJ_TESTBENCH) $(ARGS_TESTBENCH) -o $(TARGET_TESTBENCH)
+
+$(TARGET_LIB_FILE): $(OBJ_LIB)
+	ar rcs $(TARGET_LIB_FILE) $(OBJ_LIB)
+
+$(OBJ_TESTBENCH): %.o: %.c
+	$(CC) $^ $(ARGS_TESTBENCH) -c -o $@
+
+$(OBJ_LIB): %.o: %.c
+	$(CC) $^ $(ARGS_LIB) -c -o $@
